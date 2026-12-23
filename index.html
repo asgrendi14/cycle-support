@@ -1165,7 +1165,7 @@ function renderCalendar() {
     if (calSel < firstLog) note = 'Estimated. This is before the first period you logged.';
     else if (calSel > todayK) note = 'Projected from her cycle length. Log her next period to keep this accurate.';
     var t = tipFor(si);
-    body = windowHTML();
+    body = windowHTML() + lateCard(true);
   }
   el.innerHTML = calHeader() + '<div class="cal-grid"><div class="cal-main">' + calMainHTML() + '</div><div class="cal-side">' + body + '</div></div>';
 }
