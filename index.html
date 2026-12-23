@@ -250,15 +250,7 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--bone);color:var(--navy);padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (min-width:900px){
-  .wrap{max-width:1060px;padding-top:24px}
-  .today-grid{grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
-  .today-grid .ringcard{position:sticky;top:20px}
-  .narrow{max-width:640px;margin:0 auto}
-  .cal-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:32px;align-items:start}
-  .cal-side>*:first-child{margin-top:0}
-  .cal-side .ovline{margin-top:50px}
-}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:360px){.phase-card .headline,.support-card .headline{font-size:27px}.ringc .big{font-size:21px}.page{font-size:30px}}
 
@@ -271,25 +263,8 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
 /* calendar beside the ring on desktop */
 .calcard{display:none}
-@media (min-width:900px){
-  .tab-btn[data-tab=calendar]{display:none}
-  .calcard{display:block;background:var(--navy-2);border:1px solid var(--line);border-radius:26px;padding:20px}
-  .calcard .cal-head{margin-top:0}
-  .calcard .page{font-size:26px}
-  .calcard .cal-nav button{width:40px;height:40px}
-  .calcard .ovline{margin-top:16px}
-  .today-grid{grid-template-columns:380px minmax(0,1fr)}
-  .today-grid .nowcol{grid-column:1;grid-row:1 / span 2}
-  .today-grid .calcard{grid-column:2;grid-row:1}
-  .today-grid .stack{grid-column:2;grid-row:2}
-}
-@media (min-width:1200px){
-  .wrap{max-width:1280px}
-  .today-grid{grid-template-columns:350px 400px minmax(0,1fr);gap:20px}
-  .today-grid .nowcol{grid-column:1;grid-row:1}
-  .today-grid .calcard{grid-column:2;grid-row:1;position:sticky;top:20px}
-  .today-grid .stack{grid-column:3;grid-row:1}
-}
+
+
 .notice .acts button.ghost{background:transparent;color:#44506A;border:1px solid rgba(15,26,46,.25)}
 
 /* whoop-style mobile look */
@@ -1235,9 +1210,7 @@ function renderSettings() {
 
 function renderAll() { renderToday(); renderCalendar(); renderCycle(); renderSettings(); }
 
-var DESK = window.matchMedia('(min-width:900px)');
 function show(name) {
-  if (name === 'calendar' && DESK.matches) name = 'today';
   tabName = name;
   $$('.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
   $$('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
@@ -1531,7 +1504,6 @@ document.addEventListener('visibilitychange', function () {
   if (!document.hidden && hasData()) { selKey = keyOf(new Date()); renderAll(); }
 });
 
-(DESK.addEventListener ? DESK.addEventListener('change', function () { if (DESK.matches && tabName === 'calendar') show('today'); }) : 0);
 
 window.__cycle = { cycleInfo: cycleInfo, todayInfo: todayInfo, layoutFor: layoutFor, state: function () { return S; }, noticesFor: noticesFor, PHASES: PHASES };
 
