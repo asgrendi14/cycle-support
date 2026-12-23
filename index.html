@@ -451,6 +451,10 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .tipnext{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:34px;height:64px;display:grid;place-items:center;color:var(--navy);opacity:.5}
 .tipnext svg{width:9px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
+.reframe{white-space:pre-line}
+.reframe{font-size:20px}
+.reframe{font-size:19px;padding:15px 16px}
+
 </style>
 </head>
 <body>
@@ -581,7 +585,7 @@ var FINAL = [
 
 var PHASES = [
   {
-    id: 'menstruation', reframe: 'She\u2019s depleted, not \u201cbroken.\u201d Let her rest.', headTitle: 'Period', headNote: '3\u20136 days \u00b7 Estrogen down', date: ['Book her a spa day.', 'Pamper her with a massage and her favorite movie/show.'], name: 'Menstruation', card: ['Most open.\nAt her wisest.\nMore relaxed.', 'Inward focus for creativity', 'Has more deep conversations', 'Best time for letting go', 'Gaining insight and information', 'Enhanced awareness, feels more'], sexHead: 'Varied libido.', sexHeads: ['Changes in affection.'], sexBoxes: [['', 'Be very considerate of how you approach sex during this time.'], ['', 'Her sex drive can range from not at all to heightened desire.'], ['', 'Consider non-penetrative sex, like clitoral stimulation.'], ['', 'She may want less kissing and more hugging and being held.']], note: 'period, bleeding, 3\u20136 days',
+    id: 'menstruation', reframe: 'She\u2019s depleted, not \u201cbroken.\u201d\nLet her rest.', headTitle: 'Period', headNote: '3\u20136 days', headHormone: 'Estrogen down', date: ['Book her a spa day.', 'Pamper her with a massage and her favorite movie/show.'], name: 'Menstruation', card: ['Most open.\nAt her wisest.\nMore relaxed.', 'Inward focus for creativity', 'Has more deep conversations', 'Best time for letting go', 'Gaining insight and information', 'Enhanced awareness, feels more'], sexHead: 'Varied libido.', sexHeads: ['Changes in affection.'], sexBoxes: [['', 'Be very considerate of how you approach sex during this time.'], ['', 'Her sex drive can range from not at all to heightened desire.'], ['', 'Consider non-penetrative sex, like clitoral stimulation.'], ['', 'She may want less kissing and more hugging and being held.']], note: 'period, bleeding, 3\u20136 days',
     feel: ['Most open', 'At her wisest', 'Gaining insight and information', 'More relaxed and at ease', 'Inward focus for creativity', 'Best time for letting go', 'Has more deep conversations', 'Intuitive gifts more pronounced', 'Enhanced awareness, feels more', 'A time for shadow work'],
     sex: [
       ['Varied libido', 'Her sex drive can vary, ranging from not feeling horny at all to experiencing heightened desire. Be very careful and considerate of how you approach sex during this time.'],
@@ -598,7 +602,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'follicular', reframe: 'Match her pace. Say yes more than no.', headNote: '10\u201314 days \u00b7 Rising estrogen', date: ['Try something new together.', 'Go to a comedy club, a cooking class, or a new restaurant.'], name: 'Follicular', sexHeads: ['Focus on her.', 'Take it slow.'], sexBoxes: [['', 'Dedicate a night solely to her pleasure.'], ['', 'Offer oral sex without expecting anything in return.'], ['', 'Approach penetration with extra care and gentleness.']], card: ['Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Dynamic, fun, active, more physical stamina', 'More playful and excited to bring ideas to life', 'Outward, social, and open'], note: '10\u201314 days, rising estrogen',
+    id: 'follicular', headTitle: 'Post-period', reframe: 'Match her pace.\nSay yes more than no.', headNote: '10\u201314 days', headHormone: 'Rising estrogen', date: ['Try something new together.', 'Go to a comedy club, a cooking class, or a new restaurant.'], name: 'Follicular', sexHeads: ['Focus on her.', 'Take it slow.'], sexBoxes: [['', 'Dedicate a night solely to her pleasure.'], ['', 'Offer oral sex without expecting anything in return.'], ['', 'Approach penetration with extra care and gentleness.']], card: ['Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Dynamic, fun, active, more physical stamina', 'More playful and excited to bring ideas to life', 'Outward, social, and open'], note: '10\u201314 days, rising estrogen',
     feel: ['Dynamic, fun, active, more physical stamina', 'Good time for getting herself out there', 'Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Best time for mental creativity, concentration, researching, structural thinking, independence', 'More playful and excited to bring ideas to life', 'Outward, social, and open'],
     sex: [
       ['Sensitivity after menstruation', 'Physically and emotionally, she may feel more sensitive after her menstruation.'],
@@ -613,7 +617,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'ovulation', reframe: 'She\u2019s open. Be present and enjoy the spark!', headNote: '3\u20134 days \u00b7 Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More nurturing.\nMore extroverted.', 'Temptress, seductress, erotic, flirty', 'Open, playful, present'], sexHead: 'Best time to pursue sex.', sexHeads: ['She may be more giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
+    id: 'ovulation', headTitle: 'Ovulation', reframe: 'She\u2019s open.\nBe present and enjoy the spark!', headNote: '3\u20134 days', headHormone: 'Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More nurturing.\nMore extroverted.', 'Temptress, seductress, erotic, flirty', 'Open, playful, present'], sexHead: 'Best time to pursue sex.', sexHeads: ['She may be more giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
     feel: ['She is more nurturing, mother phase', 'She will be more extroverted', 'Temptress, seductress, erotic, flirty'],
     sex: [
       ['Increased generosity', 'She may be more giving during lovemaking, and this could be an opportunity to explore new experiences together. Best time to pursue sex.'],
@@ -629,7 +633,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'premenstrual', reframe: 'She\u2019s overloaded. Validate, don\u2019t \u201ccorrect.\u201d', headTitle: 'Pre-period', headNote: '10\u201314 days \u00b7 Progesterone down', date: ['A calm night at home.', 'Surprise her by cooking her favorite comfort meal.'], name: 'Premenstrual', stackChips: true, card: ['More sensitive.\nLess tolerant.\nEasily flooded.', 'Mood swings, irritability, more emotional, lacks confidence', 'Breast tenderness, fatigue, bloating, changes in appetite', 'Only sees problems and may project them', 'Doesn\u2019t feel beautiful or smart', 'Very critical of you and herself'], sexHead: 'Lowest desire.', sexHeads: ['Don\u2019t initiate.'], sexBoxes: [['', 'This may be the least intimate time for her.'], ['', 'Worst time to initiate sex.'], ['', 'Support her decision if she doesn\u2019t want sex.']], note: '10\u201314 days',
+    id: 'premenstrual', reframe: 'She\u2019s overloaded.\nValidate, don\u2019t \u201ccorrect.\u201d', headTitle: 'Pre-period', headNote: '10\u201314 days', headHormone: 'Progesterone down', date: ['A calm night at home.', 'Surprise her by cooking her favorite comfort meal.'], name: 'Premenstrual', stackChips: true, card: ['More sensitive.\nLess tolerant.\nEasily flooded.', 'Mood swings, irritability, more emotional, lacks confidence', 'Breast tenderness, fatigue, bloating, changes in appetite', 'Only sees problems and may project them', 'Doesn\u2019t feel beautiful or smart', 'Very critical of you and herself'], sexHead: 'Lowest desire.', sexHeads: ['Don\u2019t initiate.'], sexBoxes: [['', 'This may be the least intimate time for her.'], ['', 'Worst time to initiate sex.'], ['', 'Support her decision if she doesn\u2019t want sex.']], note: '10\u201314 days',
     feel: ['Will project her problems', 'She\u2019s feeling less smart', 'Mood swings, irritability', 'Breast tenderness, fatigue, bloating, changes in appetite', 'More sensitive and emotional', 'Lacks confidence', 'Only sees problems', 'Doesn\u2019t feel beautiful', 'Very critical of you and herself'],
     sex: [
       ['Recognizing intimacy challenges', 'Understand that this phase may be the least intimate time for women. Worst time to initiate sex with your partner.'],
@@ -946,7 +950,7 @@ function dayBar(now, hasD) {
 
 function phaseHead(sel) {
   var ph = PHASES[sel.phase];
-  return '<div class="phasehead"><p class="isub">Day ' + sel.day + ' \u00b7 ' + esc(ph.headTitle || (ph.name + ' phase')) + ' \u00b7 ' + esc(ph.headNote || (ph.note.charAt(0).toUpperCase() + ph.note.slice(1))) + '</p></div>';
+  return '<div class="phasehead"><p class="isub">Day ' + sel.day + ' \u00b7 ' + esc(ph.headTitle || (ph.name + ' phase')) + ' \u00b7 ' + esc(ph.headNote || (ph.note.charAt(0).toUpperCase() + ph.note.slice(1))) + '</p>' + (ph.headHormone ? '<p class="isub">' + esc(ph.headHormone) + '</p>' : '') + '</div>';
 }
 function nowCard(now, sel) {
   var has = !!sel;
@@ -970,7 +974,7 @@ function insightCard(now, sel) {
   if (!sel) return '';
   var ph = PHASES[sel.phase], lvl = LEVELS[sel.phase];
   var isToday = selKey === keyOf(now);
-  var kick = isToday ? 'How ' + sheName() + ' may be feeling emotionally in this phase' : 'How ' + sheName() + ' may feel on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
+  var kick = isToday ? 'How ' + sheName() + ' may be feeling emotionally' : 'How ' + sheName() + ' may feel on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
   var pick = (ph.card || ph.feel)[0];
   var chips = (ph.card || ph.feel).filter(function (x) { return x !== pick; }).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
   return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + '<section class="insight">'+
@@ -983,7 +987,7 @@ function sexCard(now, sel) {
   if (!sel) return '';
   var ph = PHASES[sel.phase], col = GCOL[LEVELS[sel.phase].c];
   var isToday = selKey === keyOf(now);
-  var kick = isToday ? 'How ' + sheName() + ' may be feeling sexually in this phase' : 'How ' + sheName() + ' may feel sexually on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
+  var kick = isToday ? 'How ' + sheName() + ' may be feeling sexually' : 'How ' + sheName() + ' may feel sexually on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
   var titles = ph.sex.map(function (x) { return x[0]; });
   var chips = titles.slice(1).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
   return '<section class="insight sexcard" id="sexcard">' +
