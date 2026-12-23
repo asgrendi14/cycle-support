@@ -455,6 +455,12 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .reframe{font-size:20px}
 .reframe{font-size:19px;padding:15px 16px}
 
+.logcard{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;margin-top:14px;padding:16px 18px;border-radius:22px;background:var(--navy-2);border:1px solid var(--line);color:var(--bone)}
+.logcard .lt{display:flex;flex-direction:column;gap:3px}
+.logcard .lt b{font-size:18px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.logcard .lt span{font-size:14px;color:var(--muted)}
+.logcard svg{width:9px;height:14px;flex:0 0 9px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
 </style>
 </head>
 <body>
@@ -509,17 +515,8 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
   <section id="tab-settings" class="tab wrap" aria-label="Settings" hidden>
     <div class="narrow">
     <div id="s-top"></div>
-    <div class="pagehead"><div class="t"><i></i>Settings</div><div class="s">Notifications, backups, and starting over.</div></div>
+    <div class="pagehead"><div class="t"><i></i>Settings</div><div class="s">Backups and starting over.</div></div>
 
-    <div class="card">
-      <h3>Notifications in the app</h3>
-      <p class="hint">These show up inside the app when you open it. Pick what you want to see.</p>
-      <div style="margin-top:8px">
-        <button class="switch" role="switch" data-pref="tip" type="button"><span class="t"><b>Daily tip</b><span>One way to support her each day</span></span><span class="tg"></span></button>
-        <button class="switch" role="switch" data-pref="phase" type="button"><span class="t"><b>Phase changes</b><span>When a new phase starts, or is about to</span></span><span class="tg"></span></button>
-        <button class="switch" role="switch" data-pref="period" type="button"><span class="t"><b>Period coming up</b><span>In the 3 days before it is due</span></span><span class="tg"></span></button>
-      </div>
-    </div>
 
     <div class="card">
       <h3>Back up your data</h3>
@@ -817,23 +814,8 @@ function noticesFor(now) {
   var nx = nextPhaseFrom(info, now);
   var toPeriod = info.overdue ? 0 : diffDays(info.nextStart, now);
 
-  if (S.prefs.phase && !info.overdue) {
-    if (phaseFirstDay(info) === info.day) {
-      out.push({ id: 'ph-' + info.phase, title: RINGNAMES[info.phase] + ' starts today', body: 'Open the Today screen to see how ' + sheName() + ' may be feeling and how to support ' + herObj() + '.' });
-    } else if (nx.days === 1 || nx.days === 2) {
-      out.push({ id: 'nx-' + nx.phase + '-' + nx.days, title: PHASES[nx.phase].name + ' phase starts ' + (nx.days === 1 ? 'tomorrow' : 'in 2 days'), body: 'Take a look at what that phase can bring so you are ready.' });
-    }
-  }
-  if (S.prefs.period) {
-    if (info.overdue) {
-      out.push({ id: 'late', title: info.late === 0 ? herPoss() + ' period is due today' : herPoss() + ' period is ' + info.late + (info.late === 1 ? ' day' : ' days') + ' late', body: 'When it starts, tap "Her period started" on the Today screen so the dates stay right.' });
-    } else if (toPeriod >= 1 && toPeriod <= 3) {
-      out.push({ id: 'pd-' + toPeriod, title: herPoss() + ' period is due ' + (toPeriod === 1 ? 'tomorrow' : 'in ' + toPeriod + ' days'), body: fmt(info.nextStart, { weekday: 'long', month: 'long', day: 'numeric' }) + '.' });
-    }
-  }
-  if (S.prefs.tip) {
-    var t = tipFor(info);
-    out.push({ id: 'tip', title: "Today's tip: " + t[0], body: t[1] });
+  if (S.prefs.phase && !info.overdue && phaseFirstDay(info) === info.day) {
+    out.push({ id: 'ph-' + info.phase, title: RINGNAMES[info.phase] + ' starts today', body: 'Open the Today screen to see how ' + sheName() + ' may be feeling and how to support ' + herObj() + '.' });
   }
   var seen = S.seen[k] || [];
   return out.filter(function (n) { return seen.indexOf(n.id) < 0; });
@@ -997,10 +979,9 @@ function sexCard(now, sel) {
 }
 
 function lateCard(info) {
-  if (!info || !info.overdue) return '';
-  return '<div class="late"><h3>' + esc(info.late === 0 ? herPoss() + ' period is due today' : herPoss() + ' period is ' + info.late + (info.late === 1 ? ' day' : ' days') + ' late') + '</h3><p>Did it start? Log it so the dates stay accurate.</p><div class="row">' +
-    '<button class="btn sm" data-act="start-today" type="button">It started today</button>' +
-    '<button class="link" data-act="start-other" type="button">Another day</button></div></div>';
+  if (!info) return '';
+  return '<button type="button" class="logcard" data-act="start-other"><span class="lt"><b>Is ' + esc(herName() ? herPoss() : 'her') + ' period up to date?</b><span>Log it so the dates stay accurate.</span></span>' +
+    '<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></button>';
 }
 
 function tiles(now, info) {
@@ -1098,8 +1079,7 @@ function renderToday() {
   var now = new Date();
   var info = todayInfo(now);
   var sel = info ? selInfoFor(now) : null;
-  var n = noticesFor(now).length;
-  var top = '<div class="topbar"><img class="logo-img" src="' + LOGO_SRC + '" alt="Cycle Support by Alex Grendi">' + (info ? bellHTML(n) : '') + '</div>';
+  var top = '<div class="topbar"><img class="logo-img" src="' + LOGO_SRC + '" alt="Cycle Support by Alex Grendi"></div>';
   var left = '<div class="nowcol">' + nowCard(now, sel) + insightCard(now, sel) + sexCard(now, sel) + (sel ? supportCard(now, sel) : '') + dateCard(sel) + lateCard(info) + '</div>';
   var right = '<div class="stack">' + tiles(now, info) + '</div>';
   el.innerHTML = top + '<div class="today-grid">' + left + '<section class="calcard" aria-label="Calendar">' + calMainHTML() + ovHTML() + '</section>' + right + '</div>';
@@ -1163,8 +1143,7 @@ function ovHTML() {
 }
 
 function topbarHTML() {
-  var n = noticesFor(new Date()).length;
-  return '<div class="topbar"><img class="logo-img" src="' + LOGO_SRC + '" alt="Cycle Support by Alex Grendi">' + (hasData() ? bellHTML(n) : '') + '</div>';
+  return '<div class="topbar"><img class="logo-img" src="' + LOGO_SRC + '" alt="Cycle Support by Alex Grendi"></div>';
 }
 
 function calHeader() {
@@ -1300,7 +1279,6 @@ function boot() {
   phasePick = null;
   renderAll();
   show('today');
-  if (hasData()) setTimeout(openNotices, 350);
 }
 
 /* ───────────── Actions ───────────── */
@@ -1378,7 +1356,6 @@ document.addEventListener('click', function (e) {
   if (act === 'confirm-yes') { var f = pendingConfirm; pendingConfirm = null; $('#notice').hidden = true; if (f) f(); return; }
   if (act === 'confirm-no') { pendingConfirm = null; $('#notice').hidden = true; return; }
   if (act === 'got-it') { markSeen(t.getAttribute('data-id')); showNextNotice(); return; }
-  if (act === 'bell') { if (!openNotices()) toast('You are all caught up.'); return; }
   if (act === 'start-today') {
     tryLogStart(keyOf(new Date()), 'Period logged. Dates updated.');
     return;
@@ -1551,7 +1528,7 @@ $('#s-reset').addEventListener('click', function () {
 });
 
 document.addEventListener('visibilitychange', function () {
-  if (!document.hidden && hasData()) { selKey = keyOf(new Date()); renderAll(); if ($('#notice').hidden) openNotices(); }
+  if (!document.hidden && hasData()) { selKey = keyOf(new Date()); renderAll(); }
 });
 
 (DESK.addEventListener ? DESK.addEventListener('change', function () { if (DESK.matches && tabName === 'calendar') show('today'); }) : 0);
