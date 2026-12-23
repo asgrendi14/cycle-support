@@ -1257,7 +1257,7 @@ function boot() {
     var raw = JSON.parse(localStorage.getItem('cs_tab') || 'null');
     if (raw && Date.now() - raw.t < 30 * 60 * 1000) saved = raw.n;
   } catch (e) {}
-  show(hasData() && /^(today|calendar|cycle|settings)$/.test(saved || '') ? saved : 'today');
+  show(/^(today|calendar|cycle|settings)$/.test(saved || '') ? saved : 'today');
 }
 
 /* ───────────── Actions ───────────── */
