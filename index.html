@@ -1212,6 +1212,7 @@ function renderAll() { renderToday(); renderCalendar(); renderCycle(); renderSet
 
 function show(name) {
   tabName = name;
+  try { sessionStorage.setItem('cs_tab', name); } catch (e) {}
   $$('.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
   $$('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
   window.scrollTo(0, 0);
@@ -1251,7 +1252,9 @@ function boot() {
   calSel = selKey;
   phasePick = null;
   renderAll();
-  show('today');
+  var saved = null;
+  try { saved = sessionStorage.getItem('cs_tab'); } catch (e) {}
+  show(hasData() && /^(today|calendar|cycle|settings)$/.test(saved || '') ? saved : 'today');
 }
 
 /* ───────────── Actions ───────────── */
