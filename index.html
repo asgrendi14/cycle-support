@@ -438,6 +438,13 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .gauge .gl{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .gauge .gl .chev{width:7px;height:10px;flex:0 0 7px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+.support-card:not(.datecard){touch-action:pan-y}
+.tipbody.slide-next{animation:tipnext .22s ease-out}
+.tipbody.slide-prev{animation:tipprev .22s ease-out}
+@keyframes tipnext{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes tipprev{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tipbody.slide-next,.tipbody.slide-prev{animation:none}}
+
 </style>
 </head>
 <body>
@@ -660,7 +667,7 @@ function lc(s) { return s.toLowerCase(); }
 /* ───────────── State ───────────── */
 
 var PREF_KEYS = ['tip', 'phase', 'period'];
-function defaults() { return { v: 2, name: '', cycleLen: 28, periodLen: 5, starts: [], prefs: { tip: true, phase: true, period: true }, seen: {} }; }
+function defaults() { return { v: 2, name: '', cycleLen: 28, periodLen: 5, starts: [], prefs: { tip: false, phase: false, period: false }, seen: {} }; }
 
 function sanitize(o) {
   var s = defaults();
@@ -1016,7 +1023,7 @@ function feelCard(now, info) {
     (chips ? '<div class="chips" aria-label="Also in this phase">' + chips + '</div>' : '') + '</section>';
 }
 
-var tipIdx = 0, tipPhase = -1;
+var tipIdx = 0, tipPhase = -1, tipAnim = '';
 function supportCard(now, info) {
   var isToday = selKey === keyOf(now);
   var kick = isToday ? 'How to support her in this phase' : 'How to support her on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1028,10 +1035,11 @@ function supportCard(now, info) {
   if (tipPhase !== info.phase) { tipPhase = info.phase; tipIdx = 0; }
   tipIdx = ((tipIdx % items.length) + items.length) % items.length;
   var t = items[tipIdx];
+  var anim = tipAnim; tipAnim = '';
   var dots = items.map(function (_, k) { return '<i' + (k === tipIdx ? ' class="on"' : '') + '></i>'; }).join('');
   return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc(isToday ? 'How to be there for ' + herObj() : 'How to be there for ' + herObj() + ' on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' })) + '</div></div>' +
-    '<div class="tipnav"><button type="button" data-tip="-1" aria-label="Previous tip"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-tip="1" aria-label="Next tip"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>' +
-    '<div class="headline">' + esc(t[0]) + '</div><p class="more">' + esc(t[1]) + '</p>' +
+    '</div>' +
+    '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(t[0]) + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
     '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div></section>';
 }
 
@@ -1376,7 +1384,7 @@ document.addEventListener('click', function (e) {
   if (act === 'day-now') { selKey = keyOf(new Date()); renderToday(); return; }
   if (act === 'back-now') { phasePick = null; renderToday(); return; }
 
-  if (t.hasAttribute('data-tip')) { tipIdx += +t.getAttribute('data-tip'); renderToday(); return; }
+  if (t.hasAttribute('data-tip')) { var td = +t.getAttribute('data-tip'); tipIdx += td; tipAnim = td > 0 ? 'next' : 'prev'; renderToday(); return; }
   if (t.hasAttribute('data-day')) {
     var nd = addDays(parseKey(selKey), +t.getAttribute('data-day')), lim = diffDays(nd, new Date());
     if (Math.abs(lim) <= 120) { selKey = keyOf(nd); renderToday(); }
@@ -1444,6 +1452,23 @@ document.addEventListener('submit', function (e) {
   save();
   boot();
 });
+
+/* swipe the Support her card */
+var swX = 0, swY = 0, swOn = false;
+document.addEventListener('touchstart', function (e) {
+  var c = e.target.closest && e.target.closest('.support-card:not(.datecard):not(.empty)');
+  if (!c || e.touches.length !== 1) { swOn = false; return; }
+  swOn = true; swX = e.touches[0].clientX; swY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', function (e) {
+  if (!swOn) return;
+  swOn = false;
+  var t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    tipIdx += dx < 0 ? 1 : -1; tipAnim = dx < 0 ? 'next' : 'prev'; renderToday();
+  }
+}, { passive: true });
+document.addEventListener('touchcancel', function () { swOn = false; }, { passive: true });
 
 $('#s-name').addEventListener('change', function () {
   S.name = this.value.trim().slice(0, 40);
