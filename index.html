@@ -483,7 +483,7 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
     <div id="cycle-dyn"></div>
     <div class="foot">
-      <p class="hint">Your data stays on your phone only.</p>
+      <p class="hint">Your data stays on your device only.</p>
     </div>
     </div>
   </section>
@@ -495,7 +495,7 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
     <div class="card">
       <h3>Back up your data</h3>
-      <p class="hint">Your data lives on this phone only. Download a backup so you can restore it on a new phone or if your browser data gets cleared.</p>
+      <p class="hint">Your data lives on this device only. Download a backup so you can restore it on a new device or if your browser data gets cleared.</p>
       <div class="two mt">
         <button class="btn2" id="s-export" type="button">Download backup</button>
         <button class="btn2" id="s-import" type="button">Restore backup</button>
@@ -505,12 +505,12 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
     <div class="card">
       <h3>Start over</h3>
-      <p class="hint">Erases her details and period history from this phone.</p>
+      <p class="hint">Erases her details and period history from this device.</p>
       <button class="btn2 danger" id="s-reset" type="button" style="margin-top:14px">Erase all data</button>
     </div>
 
     <div class="foot">
-      <p class="hint">Your data stays on your phone only.</p>
+      <p class="hint">Your data stays on your device only.</p>
     </div>
     </div>
   </section>
@@ -923,7 +923,7 @@ function nowCard(now, sel) {
       '<div class="field"><label for="o-period">Period length (days)</label><input id="o-period" type="number" inputmode="numeric" min="2" max="8" value="5"></div></div>' +
       '<p class="hint" id="o-err" role="alert" style="margin-top:12px;color:#FFB4B4" hidden></p>' +
       '<button class="btn" type="submit">Show her cycle</button>' +
-      '<p class="hint" style="margin-top:12px;text-align:center">Your data stays on your phone only.</p>' +
+      '<p class="hint" style="margin-top:12px;text-align:center">Your data stays on your device only.</p>' +
     '</form></section>';
 }
 
@@ -1132,7 +1132,7 @@ function renderCalendar() {
   var has = hasData(), firstLog = has ? S.starts[0] : '', todayK = keyOf(new Date());
   var body = '';
   if (!has) {
-    body = '<div class="card"><h3>Her phases will show up here</h3><p class="hint">Enter the first day of her last period to get started.</p><button class="btn" style="margin-top:14px" data-act="goto-setup" type="button">Add her details</button><p class="hint" style="margin-top:12px;text-align:center">Your data stays on your phone only.</p></div>';
+    body = '<div class="card"><h3>Her phases will show up here</h3><p class="hint">Enter the first day of her last period to get started.</p><button class="btn" style="margin-top:14px" data-act="goto-setup" type="button">Add her details</button><p class="hint" style="margin-top:12px;text-align:center">Your data stays on your device only.</p></div>';
   } else {
     var sd = parseKey(calSel), si = cycleInfo(sd), sp = PHASES[si.phase];
     var os = addDays(si.start, si.L.ovStart - 1), oe = addDays(si.start, si.L.ovEnd - 1);
