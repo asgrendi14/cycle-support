@@ -436,6 +436,12 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .logcard .lt span{font-size:14px;color:var(--muted)}
 .logcard svg{width:9px;height:14px;flex:0 0 9px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
+.horm svg{width:100%;height:auto;display:block;margin-top:8px}
+
+.reframe{margin-bottom:10px}
+.horm{margin-bottom:14px}
+.horm{padding-bottom:16px}
+
 </style>
 </head>
 <body>
@@ -574,7 +580,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'follicular', headTitle: 'Post-period', reframe: 'Match her newfound energy.\nSay yes more than you say no.', headNote: '10\u201314 days', headHormone: 'Rising estrogen', date: ['Try something new together.', 'Go to a comedy club, a cooking class, or a new restaurant.'], name: 'Follicular', sexHeads: ['Focus on her.', 'Take it slow.'], sexBoxes: [['', 'Dedicate a night solely to her pleasure.'], ['', 'Offer oral sex without expecting anything in return.'], ['', 'Approach penetration with extra care and gentleness.']], card: ['Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Dynamic, fun, active, more physical stamina', 'More playful and excited to bring ideas to life', 'Outward, social, and open'], note: '10\u201314 days, rising estrogen',
+    id: 'follicular', headTitle: 'Post-period', reframe: 'Match her newfound energy.\nSay yes more than you say no.', headNote: '10\u201314 days', headHormone: 'Estrogen up', date: ['Try something new together.', 'Go to a comedy club, a cooking class, or a new restaurant.'], name: 'Follicular', sexHeads: ['Focus on her.', 'Take it slow.'], sexBoxes: [['', 'Dedicate a night solely to her pleasure.'], ['', 'Offer oral sex without expecting anything in return.'], ['', 'Approach penetration with extra care and gentleness.']], card: ['Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Dynamic, fun, active, more physical stamina', 'More playful and excited to bring ideas to life', 'Outward, social, and open'], note: '10\u201314 days, rising estrogen',
     feel: ['Dynamic, fun, active, more physical stamina', 'Good time for getting herself out there', 'Energy returning.\nFeeling optimistic.\nThinking clearer.', 'Best time for mental creativity, concentration, researching, structural thinking, independence', 'More playful and excited to bring ideas to life', 'Outward, social, and open'],
     sex: [
       ['Sensitivity after menstruation', 'Physically and emotionally, she may feel more sensitive after her menstruation.'],
@@ -712,6 +718,7 @@ function boundsOf(L, len) {
 
 function herName() { return (S && S.name ? String(S.name).trim() : ''); }
 function sheName() { return herName() || 'she'; }
+function partnerName() { return herName() || 'your partner'; }
 function herObj() { return herName() || 'her'; }
 function herPoss() { var n = herName(); return n ? (/s$/i.test(n) ? n + '\u2019' : n + '\u2019s') : 'Her'; }
 
@@ -740,16 +747,10 @@ function cycleInfo(date) {
   return { day: day, len: len, phase: phaseOfDay(day, L), start: start, nextStart: nextStart, L: L, late: 0 };
 }
 
-/* today's info, aware of a period that is overdue and not yet logged */
+/* today's info: always projects forward from the last logged period, never "late" */
 function todayInfo(now) {
   now = now || new Date();
   if (!hasData()) return null;
-  var last = parseKey(S.starts[S.starts.length - 1]);
-  var since = diffDays(now, last);
-  if (since >= S.cycleLen && S.starts.indexOf(keyOf(now)) < 0) {
-    var base = cycleInfo(last);
-    return { day: since + 1, len: S.cycleLen, phase: 3, start: last, nextStart: addDays(last, S.cycleLen), L: base.L, late: since - S.cycleLen, overdue: true };
-  }
   return cycleInfo(now);
 }
 
@@ -912,7 +913,7 @@ function phaseHead(sel) {
 function nowCard(now, sel) {
   var has = !!sel;
   var g = [0, 1, 2].map(function (i) { return gaugeHTML(i, has ? LEVELS[sel.phase] : null, sel); }).join('');
-  if (has) return '<section class="nowcard" id="ringcard">' + dayBar(now, true) + '<div class="gauges">' + g + '</div>' + phaseHead(sel) + '</section>';
+  if (has) return '<section class="nowcard" id="ringcard">' + dayBar(now, true) + '<div class="gauges">' + g + '</div></section>';
   return '<section class="nowcard" id="ringcard"><h2>Understand her cycle</h2>' +
     '<p class="hint" style="margin-top:6px">Ask her the following questions to get started.</p>' +
     '<div class="gauges" style="margin-top:20px">' + g + '</div>' +
@@ -927,14 +928,60 @@ function nowCard(now, sel) {
     '</form></section>';
 }
 
+/* hormone graph: fixed shape, today's dot is placed by warping her real phase boundaries onto it */
+var HORM_E = [[1,.18],[3,.12],[6,.22],[9,.55],[12,.9],[14,1],[16,.7],[18,.5],[21,.72],[24,.5],[28,.18]];
+var HORM_P = [[1,.05],[7,.04],[13,.1],[16,.4],[19,.8],[22,1],[24,.88],[26,.58],[27,.35],[28,.15]];
+var HORM_PH = [['Period', 1, 6, '#2F5BFF'], ['Post-period', 6, 13, '#A9BCFF'], ['Ovulation', 13, 17, '#E8EDF3'], ['Pre-period', 17, 28, '#5A6578']];
+function hormoneHTML(sel) {
+  var W = 360, H = 218, Lm = 8, Rm = 8, T = 12, B = 20;
+  function X(d) { return Lm + (d - 1) * (W - Lm - Rm) / 27; }
+  function Y(v) { return T + (1 - v * 0.76) * (H - T - B); }
+  function path(p) {
+    var o = 'M' + X(p[0][0]) + ' ' + Y(p[0][1]);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c;
+      o += ' C' + (X(b[0]) + (X(c[0]) - X(a[0])) / 6) + ' ' + (Y(b[1]) + (Y(c[1]) - Y(a[1])) / 6) + ' ' +
+        (X(c[0]) - (X(d[0]) - X(b[0])) / 6) + ' ' + (Y(c[1]) - (Y(d[1]) - Y(b[1])) / 6) + ' ' + X(c[0]) + ' ' + Y(c[1]);
+    }
+    return o;
+  }
+  function ev(p, d) { for (var i = 0; i < p.length - 1; i++) if (d >= p[i][0] && d <= p[i + 1][0]) return p[i][1] + (p[i + 1][1] - p[i][1]) * (d - p[i][0]) / (p[i + 1][0] - p[i][0]); return p[p.length - 1][1]; }
+  var L = sel.L, rb = [0, L.p, L.ovStart - 1, L.ovEnd, sel.len], tb = [1, 6, 13, 17, 28];
+  var c = Math.max(0, Math.min(sel.len, sel.day - 0.5)), td = 28, k;
+  for (k = 0; k < 4; k++) if (c <= rb[k + 1]) { td = tb[k] + (c - rb[k]) / (rb[k + 1] - rb[k]) * (tb[k + 1] - tb[k]); break; }
+  var cur = sel.phase, o = '', x1, x2;
+  HORM_PH.forEach(function (q, j) {
+    x1 = X(q[1]) - (j ? 0 : 0.5); x2 = X(q[2]);
+    o += '<rect x="' + x1 + '" y="' + T + '" width="' + (x2 - x1) + '" height="' + (H - T - B) + '" fill="' + (j === cur ? '#E8EDF3' : q[3]) + '" opacity="' + (j === cur ? 0.26 : 0.1) + '"/>' +
+      '<text x="' + ((x1 + x2) / 2) + '" y="' + (H - B + 13) + '" text-anchor="middle" font-size="11.5" font-weight="' + (j === cur ? 700 : 500) + '" fill="' + (j === cur ? '#E8EDF3' : '#7F8CA3') + '">' + q[0] + '</text>';
+  });
+  var a1 = X(HORM_PH[cur][1]) - (cur ? 0 : 0.5), a2 = X(HORM_PH[cur][2]);
+  o += '<defs><clipPath id="hph"><rect x="' + a1 + '" y="0" width="' + (a2 - a1) + '" height="' + H + '"/></clipPath></defs>' +
+    '<rect x="' + a1 + '" y="' + T + '" width="' + (a2 - a1) + '" height="' + (H - T - B) + '" fill="#C9D6FF" opacity=".07"/>';
+  var pP = '<path d="' + path(HORM_P) + '" fill="none" stroke="#FF8FB1" stroke-width="3.2" stroke-linecap="round"/>',
+      pE = '<path d="' + path(HORM_E) + '" fill="none" stroke="#2F5BFF" stroke-width="3.2" stroke-linecap="round"/>';
+  o += '<g opacity=".55">' + pP + pE + '</g><g clip-path="url(#hph)">' + pP + pE + '</g>';
+  var x = X(td), ye = Y(ev(HORM_E, td)), yp = Y(ev(HORM_P, td));
+  o += '<line x1="' + x + '" x2="' + x + '" y1="' + Math.min(ye, yp) + '" y2="' + Math.max(ye, yp) + '" stroke="#E8EDF3" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>' +
+    '<circle cx="' + x + '" cy="' + ye + '" r="5.5" fill="#2F5BFF" stroke="#E8EDF3" stroke-width="2"/>' +
+    '<circle cx="' + x + '" cy="' + yp + '" r="5.5" fill="#FF8FB1" stroke="#E8EDF3" stroke-width="2"/>' +
+    '<text x="' + X(14) + '" y="' + (Y(1) - 11) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#E8EDF3">Estrogen</text>' +
+    '<text x="' + X(22) + '" y="' + (Y(1) - 11) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#E8EDF3">Progesterone</text>';
+  var nm = herName(), poss = nm ? (/s$/i.test(nm) ? nm + '\u2019' : nm + '\u2019s') : 'her';
+  return '<section class="insight horm"><div class="sect"><div class="stitle"><i class="dot" style="background:' + 'var(--ph' + cur + ')' + '"></i>Hormonal state</div>' +
+    '<div class="ssub">Day ' + sel.day + ' \u00b7 ' + esc(cur === 3 && td < 22.5 ? 'Progesterone up' : PHASES[cur].headHormone) + ' \u00b7 ' + esc(PHASES[cur].headNote) + '</div></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Estrogen and progesterone across her cycle, currently in the ' + HORM_PH[cur][0] + ' phase">' + o + '</svg>' +
+    '</section>';
+}
+
 function insightCard(now, sel) {
   if (!sel) return '';
   var ph = PHASES[sel.phase], lvl = LEVELS[sel.phase];
   var isToday = selKey === keyOf(now);
-  var kick = isToday ? 'How ' + sheName() + ' may be feeling emotionally' : 'How ' + sheName() + ' may feel on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
+  var kick = 'How ' + partnerName() + ' may be feeling emotionally';
   var pick = (ph.card || ph.feel)[0];
   var chips = (ph.card || ph.feel).filter(function (x) { return x !== pick; }).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-  return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + '<section class="insight">'+
+  return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + hormoneHTML(sel) + '<section class="insight">'+
     '<div class="sect"><div class="stitle"><i class="dot" style="background:' + (WORDCOL[sel.phase] || 'var(--ph' + sel.phase + ')') + '"></i>Emotional state</div><div class="ssub">' + esc(kick) + '</div></div><div class="headline">' + esc(pick) + '</div>' +
     (chips ? '<div class="chips' + (ph.stackChips ? ' col' : '') + '" aria-label="Also in this phase">' + chips + '</div>' : '') +
     (ph.does ? '<ul class="does">' + ph.does.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
@@ -944,7 +991,7 @@ function sexCard(now, sel) {
   if (!sel) return '';
   var ph = PHASES[sel.phase], col = GCOL[LEVELS[sel.phase].c];
   var isToday = selKey === keyOf(now);
-  var kick = isToday ? 'How ' + sheName() + ' may be feeling sexually' : 'How ' + sheName() + ' may feel sexually on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' });
+  var kick = 'How ' + partnerName() + ' may be feeling sexually';
   var titles = ph.sex.map(function (x) { return x[0]; });
   var chips = titles.slice(1).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
   return '<section class="insight sexcard" id="sexcard">' +
@@ -959,15 +1006,7 @@ function lateCard(info) {
     '<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></button>';
 }
 
-function tiles(now, info) {
-  if (!info) return '';
-  var nx = nextPhaseFrom(info, now), tp = diffDays(info.nextStart, now);
-  var logged = S.starts.indexOf(keyOf(now)) >= 0;
-  var t1 = '<div class="tile"><span class="tl">Next phase</span><b>' + esc(info.overdue ? 'Menstruation' : PHASES[nx.phase].name) + '</b><span class="ts">' + (info.overdue ? 'When her period starts' : esc(whenText(nx.date, nx.days))) + '</span></div>';
-  var t2 = '<div class="tile"><span class="tl">Next period</span><b>' + esc(info.overdue ? (info.late === 0 ? 'Due today' : info.late + (info.late === 1 ? ' day late' : ' days late')) : fmt(info.nextStart, { month: 'short', day: 'numeric' })) + '</b><span class="ts">' + (info.overdue ? 'Not logged yet' : (tp <= 0 ? 'Today' : tp === 1 ? 'Tomorrow' : 'In ' + tp + ' days')) + '</span></div>';
-  var link = (!logged && !info.overdue && info.phase === 3 && tp <= 7) ? '<p style="text-align:center;margin-top:10px"><button class="link" data-act="start-today" type="button">Her period started today</button></p>' : '';
-  return link;
-}
+function tiles() { return ''; }
 
 function selInfoFor(now) {
   var sd = parseKey(selKey);
@@ -1003,7 +1042,7 @@ function supportCard(now, info) {
   var t = items[tipIdx];
   var anim = tipAnim; tipAnim = '';
   var dots = items.map(function (_, k) { return '<i' + (k === tipIdx ? ' class="on"' : '') + '></i>'; }).join('');
-  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc(isToday ? 'How to be there for ' + herObj() : 'How to be there for ' + herObj() + ' on ' + fmt(parseKey(selKey), { weekday: 'short', month: 'short', day: 'numeric' })) + '</div></div>' +
+  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('How to be there for ' + partnerName()) + '</div></div>' +
     '</div>' +
     '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(t[0]) + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
     '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div>' +
