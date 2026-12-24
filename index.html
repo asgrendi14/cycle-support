@@ -919,8 +919,8 @@ function nowCard(now, sel) {
     '<form id="ob-form" class="setup" novalidate>' +
       '<div class="field" style="margin-top:0"><label for="o-name">Her name (optional)</label><input id="o-name" type="text" maxlength="40" autocomplete="off" autocapitalize="words" value="' + esc(S.name || '') + '"></div>' +
       '<div class="field"><label for="o-date">First day of her last period</label><input id="o-date" type="date" max="' + keyOf(now) + '"></div>' +
-      '<div class="two"><div class="field"><label for="o-cycle">Cycle length (days)</label><input id="o-cycle" type="number" inputmode="numeric" min="21" max="45" value="28"></div>' +
-      '<div class="field"><label for="o-period">Period length (days)</label><input id="o-period" type="number" inputmode="numeric" min="2" max="8" value="5"></div></div>' +
+      '<div class="two"><div class="field"><label for="o-cycle">Her typical cycle length (days)</label><input id="o-cycle" type="number" inputmode="numeric" min="21" max="45" value="28"></div>' +
+      '<div class="field"><label for="o-period">Her typical period length (days)</label><input id="o-period" type="number" inputmode="numeric" min="2" max="8" value="5"></div></div>' +
       '<p class="hint" id="o-err" role="alert" style="margin-top:12px;color:#FFB4B4" hidden></p>' +
       '<button class="btn" type="submit">Show her cycle</button>' +
       '<p class="hint" style="margin-top:12px;text-align:center">Your data stays on your device only.</p>' +
