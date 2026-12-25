@@ -567,16 +567,11 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
 var INTRO = [
   "The menstrual cycle is a series of physiological changes that occur in a woman's body in preparation for the possibility of pregnancy.",
-  "Understanding each phase of the cycle can empower you to offer loving support to your partner beyond her wildest dreams.",
-  "This guide aims to help you navigate the four main phases of the menstrual cycle, providing insights into the sexual, mental, emotional, and physical changes that occur during each stage of the month.",
+  "It is important to know that women are constantly changing day by day. Instead of resisting or trying to control the changes, learn to embrace and enjoy the differences of each phase in her cycle.",
+  "This guide aims to help you navigate the four main phases of the menstrual cycle, providing insights into the hormonal, emotional, and sexual changes that occur during each stage of the month.",
   "By navigating this natural process with empathy, care, and understanding, you can help create a deeper emotional connection with your partner and enhance the intimacy of your relationship."
 ];
 
-var FINAL = [
-  "It is important to know that women are constantly changing day by day. Instead of resisting or trying to control the changes, learn to embrace and enjoy the differences of each phase in her cycle.",
-  "If you can get out of the mind and ego, and into the heart to witness the sheer beauty that women are, and love her through her darkness and her light, you will be rewarded with the unconditional love that she can bring to your life.",
-  "Treating each month like a 4-phase cycle will help you support and understand your partner in ways you both have never imagined. This will help strengthen your love, intimacy, and emotional connection to its highest potential."
-];
 
 var PHASES = [
   {
@@ -1242,8 +1237,7 @@ function renderCycle() {
   $('#c-top').innerHTML = topbarHTML();
   $('#c-sub').textContent = 'Keep ' + (herName() ? herPoss() : 'her') + ' details up to date.';
   var has = !!todayInfo(new Date());
-  el.innerHTML = '<div class="card about"><h3>What is the menstrual cycle?</h3>' + INTRO.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-    '<div class="card about"><h3>Final notes</h3>' + FINAL.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
+  el.innerHTML = '<div class="card about"><h3>Understanding her cycle</h3>' + INTRO.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
 }
 
 /* ───────────── Settings ───────────── */
