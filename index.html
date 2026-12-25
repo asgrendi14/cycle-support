@@ -460,6 +460,15 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .nowcol>.logcard{margin-top:0}
 /* subtitle-to-first-card gap: 14px on Cycle and Settings (cards add their own 14px top margin) */
 #tab-cycle .pagehead,#tab-settings .pagehead{padding-bottom:0}
+/* add to home screen card */
+.a2hs{background:var(--navy-2);border:1px solid var(--blue);border-radius:var(--r);padding:20px}
+.a2hs h3{margin:0}
+.a2hs>.hint{margin-top:4px}
+.a2hs-st{margin-top:12px;background:var(--navy);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.a2hs-st b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--peri,#A9BCFF)}
+.a2hs-st p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--pale,#C9D6FF)}
+.a2hs-st strong{color:#fff;font-weight:600}
+.a2hs-btns{display:grid;gap:10px;margin-top:16px}
 
 </style>
 </head>
@@ -1116,13 +1125,27 @@ function bellHTML(n) {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>' + (n ? '<span class="count">' + n + '</span>' : '') + '</button>';
 }
 
+/* add to home screen card: shown until Done / Not now, never inside the installed app */
+function a2hsHidden() {
+  try { if (localStorage.getItem('cs_a2hs')) return true; } catch (e) {}
+  try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+  return !!(window.navigator && window.navigator.standalone);
+}
+function a2hsCard() {
+  if (a2hsHidden()) return '';
+  return '<section class="a2hs" id="a2hs"><h3>Add it to your home screen</h3><p class="hint">Open it like an app, any time.</p>' +
+    '<div class="a2hs-st"><b>Android</b><p>Tap the three dots in Chrome, then <strong>Install app</strong>.</p></div>' +
+    '<div class="a2hs-st"><b>iPhone</b><p>Tap Share in Safari, then <strong>Add to Home Screen</strong>.</p></div>' +
+    '<div class="a2hs-btns"><button type="button" class="btn" data-act="a2hs-done">Done</button><button type="button" class="btn2" data-act="a2hs-later">Not now</button></div></section>';
+}
+
 function renderToday() {
   var el = $('#tab-today');
   var now = new Date();
   var info = todayInfo(now);
   var sel = info ? selInfoFor(now) : null;
   var top = '<div class="topbar"><img class="logo-img" src="' + LOGO_SRC + '" alt="Cycle Support by Alex Grendi"></div>';
-  var left = '<div class="nowcol">' + nowCard(now, sel) + insightCard(now, sel) + sexCard(now, sel) + (sel ? supportCard(now, sel) : '') + dateCard(sel) + lateCard(info) + '</div>';
+  var left = '<div class="nowcol">' + a2hsCard() + nowCard(now, sel) + insightCard(now, sel) + sexCard(now, sel) + (sel ? supportCard(now, sel) : '') + dateCard(sel) + lateCard(info) + '</div>';
   var right = '<div class="stack">' + tiles(now, info) + '</div>';
   el.innerHTML = top + '<div class="today-grid">' + left + '<section class="calcard" aria-label="Calendar">' + calMainHTML() + ovHTML() + '</section>' + right + '</div>';
 }
@@ -1406,6 +1429,11 @@ document.addEventListener('click', function (e) {
     var rc = $('#ringcard');
     if (rc) rc.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (d) setTimeout(function () { d.focus({ preventScroll: true }); }, 350);
+    return;
+  }
+  if (act === 'a2hs-done' || act === 'a2hs-later') {
+    try { localStorage.setItem('cs_a2hs', '1'); } catch (e) {}
+    var ac = $('#a2hs'); if (ac) ac.parentNode.removeChild(ac);
     return;
   }
   if (act === 'day-now') { selKey = keyOf(new Date()); renderToday(); return; }
