@@ -458,6 +458,8 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .nowcol>.reframe{margin-bottom:0}
 .nowcol>.horm{margin-bottom:0}
 .nowcol>.logcard{margin-top:0}
+/* subtitle-to-first-card gap: 14px on Cycle and Settings (cards add their own 14px top margin) */
+#tab-cycle .pagehead,#tab-settings .pagehead{padding-bottom:0}
 
 </style>
 </head>
@@ -1417,9 +1419,9 @@ document.addEventListener('click', function (e) {
   }
   if (t.hasAttribute('data-g')) {
     var gi = +t.getAttribute('data-g');
-    if (gi === 1) { var ic = $('.insight'); if (ic) { ic.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
+    if (gi === 1) { var ic = $('.insight:not(.horm)'); if (ic) { ic.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
     if (gi === 2) { var sc = $('#sexcard'); if (sc) { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
-    if (gi === 0) { var sp = $('.support-card'); if (sp) { sp.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
+    if (gi === 0) { var sp = $('.horm'); if (sp) { sp.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
     return;
   }
   if (t.hasAttribute('data-wk')) { selKey = t.getAttribute('data-wk'); renderToday(); return; }
