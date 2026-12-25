@@ -468,11 +468,11 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
   <section id="tab-cycle" class="tab wrap" aria-label="Cycle" hidden>
     <div class="narrow">
     <div id="c-top"></div>
-    <div class="pagehead"><div class="t"><i></i>Cycle</div><div class="s" id="c-sub">Keep her details up to date so the dates stay right.</div></div>
+    <div class="pagehead"><div class="t"><i></i>Cycle</div><div class="s" id="c-sub">Keep her details up to date.</div></div>
 
     <div class="card" id="s-history">
       <h3>Period history</h3>
-      <p class="hint">Add the first day of each period. The more you log, the better the dates match her real cycle.</p>
+      <p class="hint">Add the first day of each period. The more you log, the more accurate her dates.</p>
       <ul class="starts" id="s-starts"></ul>
       <div class="field">
         <label for="s-add" id="s-add-label">Add a period start date</label>
@@ -1240,7 +1240,7 @@ function lengthChart() {
 function renderCycle() {
   var el = $('#cycle-dyn');
   $('#c-top').innerHTML = topbarHTML();
-  $('#c-sub').textContent = 'Keep ' + (herName() ? herPoss() : 'her') + ' details up to date so the dates stay right.';
+  $('#c-sub').textContent = 'Keep ' + (herName() ? herPoss() : 'her') + ' details up to date.';
   var has = !!todayInfo(new Date());
   el.innerHTML = '<div class="card about"><h3>What is the menstrual cycle?</h3>' + INTRO.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
     '<div class="card about"><h3>Final notes</h3>' + FINAL.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
