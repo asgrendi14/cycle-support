@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cycle Support</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z8H7D7SN4L"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-Z8H7D7SN4L",{allow_google_signals:false,allow_ad_personalization_signals:false});</script>
+
 <meta name="theme-color" content="#0F1A2E">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -441,6 +444,8 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .reframe{margin-bottom:10px}
 .horm{margin-bottom:14px}
 .horm{padding-bottom:16px}
+
+.cal-win .ovline{margin-bottom:14px}
 
 </style>
 </head>
@@ -1193,9 +1198,9 @@ function renderCalendar() {
     if (calSel < firstLog) note = 'Estimated. This is before the first period you logged.';
     else if (calSel > todayK) note = 'Projected from her cycle length. Log her next period to keep this accurate.';
     var t = tipFor(si);
-    body = windowHTML() + lateCard(true);
+    body = '';
   }
-  el.innerHTML = calHeader() + '<div class="cal-grid"><div class="cal-main">' + calMainHTML() + '</div><div class="cal-side">' + body + '</div></div>';
+  el.innerHTML = calHeader() + '<div class="cal-grid"><div class="cal-side cal-win">' + (has ? windowHTML() : '') + '</div><div class="cal-main">' + calMainHTML() + '</div><div class="cal-side">' + (has ? lateCard(true) : body) + '</div></div>';
 }
 
 /* ───────────── Cycle (graphs) ───────────── */
