@@ -607,7 +607,7 @@ var PHASES = [
       ['Celebrate her wins', 'Show appreciation for her accomplishments.'],
       ['Encourage creativity', 'Engage in creative activities together like art or cooking.'],
       ['Be social together', 'Make plans with friends and family, or host a nice meal at home.'],
-      ['Celebrate your love', 'Show gratitude and appreciation for what you\u2019ve achieved together as a couple.']
+      ['Celebrate your love', 'Show gratitude for what you\u2019ve achieved together as a couple.']
     ]
   },
   {
@@ -721,6 +721,20 @@ function partnerName() { return herName() || 'your partner'; }
 function herObj() { return herName() || 'her'; }
 function herPoss() { var n = herName(); return n ? (/s$/i.test(n) ? n + '\u2019' : n + '\u2019s') : 'Her'; }
 
+/* her real cycle length, learned from the periods logged (last 6 usable gaps, needs at least 2) */
+function learnedCycle() {
+  var g = [], i, d;
+  for (i = 1; i < S.starts.length; i++) {
+    d = diffDays(parseKey(S.starts[i]), parseKey(S.starts[i - 1]));
+    if (d >= 21 && d <= 45) g.push(d);
+  }
+  if (g.length < 2) return null;
+  var r = g.slice(-6), sum = 0;
+  for (i = 0; i < r.length; i++) sum += r[i];
+  return { len: clamp(Math.round(sum / r.length), 21, 45), n: r.length };
+}
+function cycleLenNow() { var l = learnedCycle(); return l ? l.len : S.cycleLen; }
+
 function cycleInfo(date) {
   var st = S.starts;
   if (!st.length) return null;
@@ -735,8 +749,9 @@ function cycleInfo(date) {
   } else {
     var base = idx >= 0 ? parseKey(st[idx]) : parseKey(st[0]);
     var off = diffDays(d, base);
-    var k = Math.floor(off / S.cycleLen);
-    len = S.cycleLen;
+    var CL = cycleLenNow();
+    var k = Math.floor(off / CL);
+    len = CL;
     start = addDays(base, k * len);
     day = off - k * len + 1;
     nextStart = addDays(start, len);
@@ -1229,17 +1244,11 @@ function renderSettings() {
   $('#s-add').max = keyOf(new Date());
   $('#s-add-label').textContent = S.starts.length ? 'Add a period start date' : 'First day of her last period';
   $$('[data-pref]').forEach(function (b) { b.setAttribute('aria-checked', S.prefs[b.getAttribute('data-pref')] ? 'true' : 'false'); });
-  var gaps = [];
-  for (var i = 1; i < S.starts.length; i++) gaps.push(diffDays(parseKey(S.starts[i]), parseKey(S.starts[i - 1])));
-  var avgEl = $('#s-avg');
-  if (gaps.length >= 2) {
-    var recent = gaps.slice(-6);
-    var avg = clamp(Math.round(recent.reduce(function (a, b) { return a + b; }, 0) / recent.length), 21, 45);
-    if (avg !== S.cycleLen) {
-      avgEl.hidden = false;
-      avgEl.innerHTML = 'Based on the periods you logged, her cycle averages <b>' + avg + ' days</b>. <button class="link" type="button" data-avg="' + avg + '">Use ' + avg + '</button>';
-      return;
-    }
+  var avgEl = $('#s-avg'), lc = learnedCycle();
+  if (lc) {
+    avgEl.hidden = false;
+    avgEl.innerHTML = 'Using <b>' + lc.len + ' days</b>, the average of her last ' + (lc.n + 1) + ' logged periods. The cycle length above is only used until she has enough logged.';
+    return;
   }
   avgEl.hidden = true;
 }
@@ -1335,7 +1344,7 @@ function tryLogStart(k, doneMsg) {
   if (near && near !== k) {
     var nd = fmt(parseKey(near), { month: 'short', day: 'numeric' }), kd = fmt(parseKey(k), { month: 'short', day: 'numeric' });
     confirmBox('A period is already logged on ' + nd,
-      'Periods are about ' + S.cycleLen + ' days apart, so ' + kd + ' would be a second period right after it. Move her period start to ' + kd + ' instead?',
+      'Periods are about ' + cycleLenNow() + ' days apart, so ' + kd + ' would be a second period right after it. Move her period start to ' + kd + ' instead?',
       'Move it to ' + kd, function () { if (logStart(k, near)) { $('#s-add').value = ''; refreshAfterChange(); toast('Period start moved.'); } });
     return;
   }
