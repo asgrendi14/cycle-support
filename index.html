@@ -449,7 +449,7 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 
 /* matching divider under the subtitle on Hormonal state, Support her and Date idea */
 .horm .sect{padding-bottom:16px;border-bottom:1px solid var(--line)}
-.horm svg{margin-top:12px}
+.horm svg{margin-top:10px}
 .support-card .shead{padding-bottom:16px;border-bottom:1px solid rgba(15,26,46,.18)}
 .support-card .shead+.tipbody .headline{margin-top:16px}
 .support-card.datecard .shead{padding-bottom:0;border-bottom:0}
@@ -469,6 +469,11 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .a2hs-st p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--pale,#C9D6FF)}
 .a2hs-st strong{color:#fff;font-weight:600}
 .a2hs-btns{display:grid;gap:10px;margin-top:16px}
+
+/* Hormonal state: color key under the divider */
+.hkey{display:flex;gap:20px;align-items:center;margin-top:14px;font-size:13px;font-weight:600;color:var(--bone,#E8EDF3);line-height:1.3}
+.hkey span{display:inline-flex;align-items:center;gap:7px}
+.hkey i{width:12px;height:12px;border-radius:50%;display:inline-block}
 
 </style>
 </head>
@@ -972,7 +977,7 @@ var HORM_PH = [['Period', 1, 6, '#2F5BFF'], ['Post-period', 6, 13, '#A9BCFF'], [
 function hormoneHTML(sel) {
   var W = 360, H = 218, Lm = 8, Rm = 8, T = 12, B = 20;
   function X(d) { return Lm + (d - 1) * (W - Lm - Rm) / 27; }
-  function Y(v) { return T + (1 - v * 0.76) * (H - T - B); }
+  function Y(v) { return T + (1 - v * 0.9) * (H - T - B); }
   function path(p) {
     var o = 'M' + X(p[0][0]) + ' ' + Y(p[0][1]);
     for (var i = 0; i < p.length - 1; i++) {
@@ -1001,13 +1006,12 @@ function hormoneHTML(sel) {
   var x = X(td), ye = Y(ev(HORM_E, td)), yp = Y(ev(HORM_P, td));
   o += '<line x1="' + x + '" x2="' + x + '" y1="' + Math.min(ye, yp) + '" y2="' + Math.max(ye, yp) + '" stroke="#E8EDF3" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>' +
     '<circle cx="' + x + '" cy="' + ye + '" r="5.5" fill="#2F5BFF" stroke="#E8EDF3" stroke-width="2"/>' +
-    '<circle cx="' + x + '" cy="' + yp + '" r="5.5" fill="#FF8FB1" stroke="#E8EDF3" stroke-width="2"/>' +
-    '<text x="' + X(14) + '" y="' + (Y(1) - 11) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#E8EDF3">Estrogen</text>' +
-    '<text x="' + X(22) + '" y="' + (Y(1) - 11) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#E8EDF3">Progesterone</text>';
+    '<circle cx="' + x + '" cy="' + yp + '" r="5.5" fill="#FF8FB1" stroke="#E8EDF3" stroke-width="2"/>';
   var nm = herName(), poss = nm ? (/s$/i.test(nm) ? nm + '\u2019' : nm + '\u2019s') : 'her';
   return '<section class="insight horm"><div class="sect"><div class="stitle"><i class="dot" style="background:' + 'var(--ph' + cur + ')' + '"></i>Hormonal state</div>' +
     '<div class="ssub">Day ' + sel.day + ' \u00b7 ' + esc(cur === 3 && td < 22.5 ? 'Progesterone up' : PHASES[cur].headHormone) + ' \u00b7 ' + esc(PHASES[cur].headNote) + '</div></div>' +
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Estrogen and progesterone across her cycle, currently in the ' + HORM_PH[cur][0] + ' phase">' + o + '</svg>' +
+    '<div class="hkey"><span><i style="background:#2F5BFF"></i>Estrogen</span><span><i style="background:#FF8FB1"></i>Progesterone</span></div>' +
+    '<svg viewBox="0 8 ' + W + ' ' + (H - 8) + '" role="img" aria-label="Estrogen and progesterone across her cycle, currently in the ' + HORM_PH[cur][0] + ' phase">' + o + '</svg>' +
     '</section>';
 }
 
