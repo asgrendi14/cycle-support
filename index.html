@@ -637,7 +637,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'ovulation', headTitle: 'Ovulation', reframe: 'She\u2019s more open and playful.\nBe present and enjoy the spark.', headNote: '3\u20134 days', headHormone: 'Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More confident and warm.\nWants to connect.', 'Feels more attractive and sure of herself', 'More social, talkative and expressive', 'More giving and attentive to you'], sexHead: 'Best time for sex.', sexHeads: ['More giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
+    id: 'ovulation', headTitle: 'Ovulation', reframe: 'She\u2019s more open and playful.\nBe present and enjoy the spark.', headNote: '3\u20134 days', headHormone: 'Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More confident.\nWants to connect.', 'Feels more attractive and sure of herself', 'More social, talkative, and expressive', 'More giving and attentive to you'], sexHead: 'Best time for sex.', sexHeads: ['More giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
     feel: ['She is more nurturing, mother phase', 'She will be more extroverted', 'Temptress, seductress, erotic, flirty'],
     sex: [
       ['Increased generosity', 'She may be more giving during lovemaking, and this could be an opportunity to explore new experiences together. Best time to pursue sex.'],
@@ -1035,7 +1035,7 @@ function insightCard(now, sel) {
   var isToday = selKey === keyOf(now);
   var kick = 'How ' + partnerName() + ' may be feeling emotionally';
   var pick = (ph.card || ph.feel)[0];
-  var chips = (ph.card || ph.feel).filter(function (x) { return x !== pick; }).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+  var chips = (ph.card || ph.feel).filter(function (x) { return x !== pick; }).map(function (x) { return '<span>' + esc(/[.!?\u201d]$/.test(x) ? x : x + '.') + '</span>'; }).join('');
   return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + hormoneHTML(sel) + '<section class="insight" style="--c:' + (WORDCOL[sel.phase] || 'var(--ph' + sel.phase + ')') + '">'+
     '<div class="sect"><div class="stitle"><i class="dot" style="background:' + (WORDCOL[sel.phase] || 'var(--ph' + sel.phase + ')') + '"></i>Emotional state</div><div class="ssub">' + esc(kick) + '</div></div><div class="headline">' + esc(pick) + '</div>' +
     (chips ? '<div class="chips' + (ph.stackChips ? ' col' : '') + '" aria-label="Also in this phase">' + chips + '</div>' : '') +
