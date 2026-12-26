@@ -475,6 +475,20 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .hkey span{display:inline-flex;align-items:center;gap:7px}
 .hkey i{width:12px;height:12px;border-radius:50%;display:inline-block}
 
+/* Today cards: colored top line, bullets, brighter small text, glow dots (color follows the card's ring) */
+.nowcol .insight{position:relative;box-shadow:inset 0 3px 0 var(--c,#C9D6FF)}
+.nowcol .insight.horm{box-shadow:inset 0 3px 0 var(--c)}
+.nowcol .insight .sect .ssub{font-size:14px;color:rgba(201,214,255,.82)}
+.nowcol .horm svg text{font-size:12.5px;fill:#B4C0DA}
+.nowcol .insight .chips{gap:11px;margin-top:18px}
+.nowcol .insight .chips span{background:none;padding:0 0 0 22px;border-radius:0;position:relative;font-size:16.5px;line-height:1.35;color:#E8EDF3}
+.nowcol .insight .chips span:before{content:"";position:absolute;left:3px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--c,#C9D6FF)}
+.nowcol .insight .stitle .dot{width:12px;height:12px;box-shadow:0 0 3px color-mix(in srgb,var(--c) 70%,transparent),0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
+.tipdots i{width:9px;height:9px;background:rgba(15,26,46,.3)}
+.tipdots i.on{width:28px;background:var(--navy)}
+.nowcol .support-card .stitle .dot{box-shadow:0 0 3px color-mix(in srgb,#2F5BFF 70%,transparent),0 0 8px color-mix(in srgb,#2F5BFF 40%,transparent)}
+.nowcol .datecard .stitle .dot{box-shadow:0 0 3px color-mix(in srgb,#fff 70%,transparent),0 0 8px color-mix(in srgb,#fff 40%,transparent)}
+
 </style>
 </head>
 <body>
@@ -623,7 +637,7 @@ var PHASES = [
     ]
   },
   {
-    id: 'ovulation', headTitle: 'Ovulation', reframe: 'She\u2019s more open and playful.\nBe present and enjoy the spark.', headNote: '3\u20134 days', headHormone: 'Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More nurturing.\nMore extroverted.', 'Temptress, seductress, erotic, flirty', 'Open, playful, present'], sexHead: 'Best time for sex.', sexHeads: ['More giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
+    id: 'ovulation', headTitle: 'Ovulation', reframe: 'She\u2019s more open and playful.\nBe present and enjoy the spark.', headNote: '3\u20134 days', headHormone: 'Estrogen peaks', date: ['Plan a spontaneous night out.', 'Dress up, pick a place she loves, and see where the night goes.'], name: 'Ovulation', stackChips: true, card: ['More confident and warm.\nWants to connect.', 'Feels more attractive and sure of herself', 'More social, talkative and expressive', 'More giving and attentive to you'], sexHead: 'Best time for sex.', sexHeads: ['More giving.'], sexBoxes: [['', 'Be spontaneous, have fun, and unexpected experiences.'], ['', 'Explore new things together like fantasy or role play.'], ['', 'Support her in enjoying self-pleasure or using toys.']], note: '3\u20134 days',
     feel: ['She is more nurturing, mother phase', 'She will be more extroverted', 'Temptress, seductress, erotic, flirty'],
     sex: [
       ['Increased generosity', 'She may be more giving during lovemaking, and this could be an opportunity to explore new experiences together. Best time to pursue sex.'],
@@ -1008,7 +1022,7 @@ function hormoneHTML(sel) {
     '<circle cx="' + x + '" cy="' + ye + '" r="5.5" fill="#2F5BFF" stroke="#E8EDF3" stroke-width="2"/>' +
     '<circle cx="' + x + '" cy="' + yp + '" r="5.5" fill="#FF8FB1" stroke="#E8EDF3" stroke-width="2"/>';
   var nm = herName(), poss = nm ? (/s$/i.test(nm) ? nm + '\u2019' : nm + '\u2019s') : 'her';
-  return '<section class="insight horm"><div class="sect"><div class="stitle"><i class="dot" style="background:' + 'var(--ph' + cur + ')' + '"></i>Hormonal state</div>' +
+  return '<section class="insight horm" style="--c:var(--ph' + cur + ')"><div class="sect"><div class="stitle"><i class="dot" style="background:' + 'var(--ph' + cur + ')' + '"></i>Hormonal state</div>' +
     '<div class="ssub">Day ' + sel.day + ' \u00b7 ' + esc(cur === 3 && td < 22.5 ? 'Progesterone up' : PHASES[cur].headHormone) + ' \u00b7 ' + esc(PHASES[cur].headNote) + '</div></div>' +
     '<div class="hkey"><span><i style="background:#2F5BFF"></i>Estrogen</span><span><i style="background:#FF8FB1"></i>Progesterone</span></div>' +
     '<svg viewBox="0 8 ' + W + ' ' + (H - 8) + '" role="img" aria-label="Estrogen and progesterone across her cycle, currently in the ' + HORM_PH[cur][0] + ' phase">' + o + '</svg>' +
@@ -1022,7 +1036,7 @@ function insightCard(now, sel) {
   var kick = 'How ' + partnerName() + ' may be feeling emotionally';
   var pick = (ph.card || ph.feel)[0];
   var chips = (ph.card || ph.feel).filter(function (x) { return x !== pick; }).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-  return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + hormoneHTML(sel) + '<section class="insight">'+
+  return (ph.reframe ? '<div class="reframe">' + esc(ph.reframe) + '</div>' : '') + hormoneHTML(sel) + '<section class="insight" style="--c:' + (WORDCOL[sel.phase] || 'var(--ph' + sel.phase + ')') + '">'+
     '<div class="sect"><div class="stitle"><i class="dot" style="background:' + (WORDCOL[sel.phase] || 'var(--ph' + sel.phase + ')') + '"></i>Emotional state</div><div class="ssub">' + esc(kick) + '</div></div><div class="headline">' + esc(pick) + '</div>' +
     (chips ? '<div class="chips' + (ph.stackChips ? ' col' : '') + '" aria-label="Also in this phase">' + chips + '</div>' : '') +
     (ph.does ? '<ul class="does">' + ph.does.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
@@ -1035,7 +1049,7 @@ function sexCard(now, sel) {
   var kick = 'How ' + partnerName() + ' may be feeling sexually';
   var titles = ph.sex.map(function (x) { return x[0]; });
   var chips = titles.slice(1).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-  return '<section class="insight sexcard" id="sexcard">' +
+  return '<section class="insight sexcard" id="sexcard" style="--c:' + col + '">' +
     '<div class="sect"><div class="stitle"><i class="dot" style="background:' + col + '"></i>Sexual state</div><div class="ssub">' + esc(kick) + '</div></div>' +
     '<div class="headline">' + esc([ph.sexHead || (titles[0] === 'Sensitivity after menstruation' ? 'Extra sensitivity.' : titles[0])].concat(ph.sexHeads || []).join('\n')) + '</div>' +
     (ph.sexBoxes ? '<div class="chips" aria-label="Also in this phase">' + ph.sexBoxes.map(function (x) { return '<span>' + esc((x[0] + ' ' + x[1]).trim()) + '</span>'; }).join('') + '</div>' : (chips ? '<div class="chips" aria-label="Also in this phase">' + chips + '</div>' : '')) + '</section>';
