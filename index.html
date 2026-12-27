@@ -490,6 +490,35 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .nowcol .datecard .stitle .dot{box-shadow:0 0 3px color-mix(in srgb,#fff 70%,transparent),0 0 8px color-mix(in srgb,#fff 40%,transparent)}
 .nowcol .horm svg text[font-weight="700"]{fill:#E8EDF3;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
 
+/* Hero rings: no container, small day pill, soft glow */
+.nowcard.hero{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.hero .daybar{max-width:none;background:none;border:0;padding:0;margin:0 0 10px;justify-content:center;gap:2px}
+.hero .daybar button{min-height:32px}
+.hero .daybar button:not(.mid){width:34px}
+.hero .daybar .mid{flex:0 0 auto;background:rgba(201,214,255,.12);padding:0 16px;border-radius:999px;font-size:11px;letter-spacing:.16em;color:#C9D6FF}
+.hero .daybar svg{width:16px;height:16px}
+.hero .gauges{gap:4px;margin:4px -6px 0}
+.hero .gauge{position:relative}
+.hero .gauge .gr{max-width:122px}
+.hero .gauge .gl{margin-top:2px}
+.hero .gauge .gr:before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,var(--gc,#2F5BFF) 0,transparent 62%);opacity:.22;filter:blur(6px);pointer-events:none}
+.hero .gauge .gr svg{position:relative}
+.hero .gauge .gr b{z-index:1}
+@media (max-width:370px){.hero .gauges{gap:2px;margin:4px -4px 0}}
+/* Collapsed rings bar */
+.minibar{position:fixed;left:0;right:0;top:0;z-index:15;padding:calc(12px + env(safe-area-inset-top)) 10px 12px;background:rgba(15,26,46,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,214,255,.12);transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
+.minibar.on{transform:none;opacity:1;pointer-events:auto;cursor:pointer}
+.mini-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.mi{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+.mi svg{width:30px;height:30px;flex:0 0 30px;display:block}
+.mi .mt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mi .ml{font-size:8.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--peri);line-height:1}
+.mi .mv{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;line-height:1}
+@media (max-width:370px){.mi{gap:5px}.mi svg{width:28px;height:28px;flex-basis:28px}.mi .mv{letter-spacing:.04em}}
+@media (prefers-reduced-motion:reduce){.minibar{transition:none}}
+.wrap{overflow-x:clip}
+@media (max-width:370px){.mi svg{width:26px;height:26px;flex-basis:26px}.mi .mv{font-size:10.5px;letter-spacing:.02em}.mi .ml{letter-spacing:.14em}}
+
 </style>
 </head>
 <body>
@@ -943,7 +972,8 @@ function gaugeHTML(i, lvl, info) {
     mid = '--';
     aria = GLABELS[i] + ', no data yet';
   }
-  return '<button class="gauge' + (i === 0 ? ' phase' + (info ? ' word' : '') : ((i === 1 || i === 2) && info ? ' word' : '')) + '" type="button" data-g="' + i + '" aria-label="' + esc(aria) + '">' +
+  var gc = i === 0 ? '#2F5BFF' : (info && i === 1 ? (WORDCOL[info.phase] || '#2F5BFF') : (lvl ? GCOL[lvl.c] : '#2F5BFF'));
+  return '<button class="gauge' + (i === 0 ? ' phase' + (info ? ' word' : '') : ((i === 1 || i === 2) && info ? ' word' : '')) + '" type="button" data-g="' + i + '" style="--gc:' + gc + '" aria-label="' + esc(aria) + '">' +
     '<span class="gr"><svg viewBox="0 0 100 100" aria-hidden="true">' + track + arc + '</svg><b>' + mid + '</b></span>' +
     '<span class="gl">' + esc(lab) + (info ? '<svg class="chev" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg>' : '') + '</span></button>';
 }
@@ -970,7 +1000,7 @@ function phaseHead(sel) {
 function nowCard(now, sel) {
   var has = !!sel;
   var g = [0, 1, 2].map(function (i) { return gaugeHTML(i, has ? LEVELS[sel.phase] : null, sel); }).join('');
-  if (has) return '<section class="nowcard" id="ringcard">' + dayBar(now, true) + '<div class="gauges">' + g + '</div></section>';
+  if (has) return '<section class="nowcard hero" id="ringcard">' + dayBar(now, true) + '<div class="gauges">' + g + '</div></section>';
   return '<section class="nowcard" id="ringcard"><h2>Understand her cycle</h2>' +
     '<p class="hint" style="margin-top:6px">Ask her the following questions to get started.</p>' +
     '<div class="gauges" style="margin-top:20px">' + g + '</div>' +
@@ -1318,6 +1348,7 @@ function show(name) {
   $$('.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
   $$('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
   window.scrollTo(0, 0);
+  queueMini();
 }
 
 function toast(msg) {
@@ -1619,6 +1650,36 @@ document.addEventListener('visibilitychange', function () {
 
 
 window.__cycle = { cycleInfo: cycleInfo, todayInfo: todayInfo, layoutFor: layoutFor, state: function () { return S; }, noticesFor: noticesFor, PHASES: PHASES };
+
+/* Collapsed rings bar: pins Phase / Mood / Desire at the top once the big rings scroll away */
+var miniEl = null, miniSig = '', miniTick = false;
+function syncMini() {
+  miniTick = false;
+  var rc = $('#ringcard'), gs = rc && rc.classList.contains('hero') ? rc.querySelector('.gauges') : null;
+  if (!gs || tabName !== 'today') { if (miniEl) miniEl.classList.remove('on'); return; }
+  if (!miniEl) {
+    miniEl = document.createElement('div');
+    miniEl.className = 'minibar';
+    miniEl.setAttribute('aria-hidden', 'true');
+    miniEl.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.body.appendChild(miniEl);
+  }
+  var sig = gs.innerHTML;
+  if (sig !== miniSig) {
+    miniSig = sig;
+    miniEl.innerHTML = '<div class="mini-in">' + $$('.gauge', gs).map(function (g) {
+      var w = g.querySelector('.gr .w'), l = g.querySelector('.gl');
+      return '<div class="mi"><svg viewBox="0 0 100 100">' + g.querySelector('.gr svg').innerHTML + '</svg>' +
+        '<span class="mt"><span class="ml">' + esc(l ? l.textContent.trim() : '') + '</span><span class="mv">' + esc(w ? w.textContent : '') + '</span></span></div>';
+    }).join('') + '</div>';
+  }
+  var barH = miniEl.offsetHeight || 64;
+  miniEl.classList.toggle('on', gs.getBoundingClientRect().bottom < barH + 4);
+}
+function queueMini() { if (!miniTick) { miniTick = true; requestAnimationFrame(syncMini); } }
+window.addEventListener('scroll', queueMini, { passive: true });
+window.addEventListener('resize', queueMini);
+try { new MutationObserver(queueMini).observe($('#tab-today'), { childList: true }); } catch (e) {}
 
 boot();
 })();
