@@ -519,6 +519,8 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .wrap{overflow-x:clip}
 @media (max-width:370px){.mi svg{width:26px;height:26px;flex-basis:26px}.mi .mv{font-size:10.5px;letter-spacing:.02em}.mi .ml{letter-spacing:.14em}}
 @media (prefers-reduced-motion:no-preference){.topbar,#ringcard.hero{will-change:transform,opacity}}
+/* Today: lighter navy at the top, fading to the base navy */
+body.t-today{background:linear-gradient(180deg,#1C2D52 0,#0F1A2E 640px) no-repeat,#0F1A2E}
 
 </style>
 </head>
@@ -1348,6 +1350,7 @@ function show(name) {
   try { localStorage.setItem('cs_tab', JSON.stringify({ n: name, t: Date.now() })); } catch (e) {}
   $$('.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
   $$('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  document.body.classList.toggle('t-today', name === 'today');
   window.scrollTo(0, 0);
   queueMini();
 }
