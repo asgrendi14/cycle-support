@@ -518,6 +518,7 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 @media (prefers-reduced-motion:reduce){.minibar{transition:none}}
 .wrap{overflow-x:clip}
 @media (max-width:370px){.mi svg{width:26px;height:26px;flex-basis:26px}.mi .mv{font-size:10.5px;letter-spacing:.02em}.mi .ml{letter-spacing:.14em}}
+@media (prefers-reduced-motion:no-preference){.topbar,#ringcard.hero{will-change:transform,opacity}}
 
 </style>
 </head>
@@ -1653,8 +1654,28 @@ window.__cycle = { cycleInfo: cycleInfo, todayInfo: todayInfo, layoutFor: layout
 
 /* Collapsed rings bar: pins Phase / Mood / Desire at the top once the big rings scroll away */
 var miniEl = null, miniSig = '', miniTick = false;
+var MINI_ON = false; /* set true to bring back the pinned rings bar */
+function heroScroll() {
+  var y = window.scrollY || 0, t = $('#tab-today');
+  if (!t || tabName !== 'today') return;
+  var tb = $('.topbar', t), rc = $('#ringcard.hero', t);
+  if (tb) {
+    var p = Math.min(1, y / 130);
+    tb.style.opacity = p ? (1 - p).toFixed(3) : '';
+    tb.style.transform = p ? 'scale(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
+    tb.style.transformOrigin = '50% 0';
+  }
+  if (rc) {
+    var q = Math.min(1, Math.max(0, (y - 30) / 260));
+    rc.style.opacity = q ? (1 - q).toFixed(3) : '';
+    rc.style.transform = q ? 'scale(' + (1 - 0.32 * q).toFixed(3) + ')' : '';
+    rc.style.transformOrigin = '50% 35%';
+  }
+}
 function syncMini() {
   miniTick = false;
+  heroScroll();
+  if (!MINI_ON) { if (miniEl) miniEl.classList.remove('on'); return; }
   var rc = $('#ringcard'), gs = rc && rc.classList.contains('hero') ? rc.querySelector('.gauges') : null;
   if (!gs || tabName !== 'today') { if (miniEl) miniEl.classList.remove('on'); return; }
   if (!miniEl) {
