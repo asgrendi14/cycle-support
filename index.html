@@ -551,6 +551,12 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .vpop h3{margin:0 0 8px;font-size:24px;letter-spacing:-.02em;color:#0F1A2E}
 .vpop p{margin:0 0 22px;font-size:15.5px;line-height:1.4;color:#2c3a55}
 
+/* Best window highlight */
+.calbox .cell.win{box-sizing:border-box;border-top:3px solid #46E27B;border-bottom:3px solid #46E27B}
+.calbox .cell.win.l{border-left:3px solid #46E27B}
+.calbox .cell.win.r{border-right:3px solid #46E27B}
+.ovline .gdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#46E27B;margin-right:9px;vertical-align:1px;box-shadow:0 0 3px color-mix(in srgb,#46E27B 70%,transparent),0 0 8px color-mix(in srgb,#46E27B 40%,transparent)}
+
 </style>
 </head>
 <body>
@@ -1249,20 +1255,23 @@ function calMainHTML() {
   var ph = [], i;
   for (i = 1; i <= dim; i++) { var inf = has ? cycleInfo(new Date(calY, calM, i, 12)) : null; ph.push(inf ? inf.phase : -1); }
   var firstLog = has ? S.starts[0] : '';
+  var wk = has ? monthWindows().map(function (w) { return [keyOf(w.a), keyOf(w.b)]; }) : [];
   var cells = '';
   for (i = 0; i < lead; i++) cells += '<span class="cell empty" aria-hidden="true"></span>';
   for (i = 1; i <= dim; i++) {
     var dt = new Date(calY, calM, i, 12), k = keyOf(dt), col = (lead + i - 1) % 7, p = ph[i - 1];
-    var cls = 'cell';
+    var cls = 'cell', inWin = false, wi;
+    for (wi = 0; wi < wk.length; wi++) if (k >= wk[wi][0] && k <= wk[wi][1]) inWin = true;
     if (p >= 0) {
       cls += ' b p' + p;
       if (col === 0 || i === 1 || ph[i - 2] !== p) cls += ' l';
       if (col === 6 || i === dim || ph[i] !== p) cls += ' r';
       if (k < firstLog) cls += ' proj';
+      if (inWin) cls += ' win';
     }
     if (k === todayK) cls += ' today';
     if (k === calSel) cls += ' sel';
-    cells += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + esc(fmt(dt, { weekday: 'long', month: 'long', day: 'numeric' }) + (p >= 0 ? ', ' + PHASES[p].name : '')) + '"><span class="n">' + i + '</span>' + (has && S.starts.indexOf(k) >= 0 ? '<i class="flag"></i>' : '') + '</button>';
+    cells += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + esc(fmt(dt, { weekday: 'long', month: 'long', day: 'numeric' }) + (p >= 0 ? ', ' + PHASES[p].name : '') + (inWin ? ', in her best window' : '')) + '"><span class="n">' + i + '</span>' + (has && S.starts.indexOf(k) >= 0 ? '<i class="flag"></i>' : '') + '</button>';
   }
   var legend = PHASES.map(function (x, n) { return '<span><i class="sw" style="background:var(--ph' + n + ')"></i>' + esc(RINGNAMES[n]) + '</span>'; }).join('');
   return '<div class="calbox"><div class="cal-head"><h1 class="page">' + esc(fmt(d1, { month: 'long', year: 'numeric' })) + '</h1>' +
@@ -1272,7 +1281,7 @@ function calMainHTML() {
     '<div class="days">' + cells + '</div></div><div class="legend">' + legend + '</div>';
 }
 
-function windowForMonth() {
+function monthWindows() {
   var dim = new Date(calY, calM + 1, 0).getDate(), seen = {}, wins = [], i, d, si, k;
   for (i = 1; i <= dim; i++) {
     d = new Date(calY, calM, i, 12); si = cycleInfo(d); k = keyOf(si.start);
@@ -1280,6 +1289,11 @@ function windowForMonth() {
     seen[k] = 1;
     wins.push({ a: addDays(si.start, si.L.p), b: addDays(si.start, si.L.ovEnd - 1) });
   }
+  return wins;
+}
+
+function windowForMonth() {
+  var dim = new Date(calY, calM + 1, 0).getDate(), wins = monthWindows(), i;
   var m0 = new Date(calY, calM, 1, 12), m1 = new Date(calY, calM, dim, 12);
   for (i = 0; i < wins.length; i++) if (wins[i].a >= m0 && wins[i].a <= m1) return wins[i];
   for (i = 0; i < wins.length; i++) if (wins[i].b >= m0 && wins[i].a <= m1) return wins[i];
@@ -1289,7 +1303,7 @@ function windowForMonth() {
 function windowHTML() {
   var w = windowForMonth();
   var f = { weekday: 'short', month: 'short', day: 'numeric' };
-  return '<div class="ovline">' + 'Best vacation / night out window' + '<small class="ovdates">' + esc(fmt(w.a, f) + ' to ' + fmt(w.b, f)) + '</small><small>Her high-energy, high-desire days.</small></div>';
+  return '<div class="ovline"><i class="gdot"></i>' + 'Best vacation / night out window' + '<small class="ovdates">' + esc(fmt(w.a, f) + ' to ' + fmt(w.b, f)) + '</small><small>Her high-energy, high-desire days.</small></div>';
 }
 
 function ovHTML() {
