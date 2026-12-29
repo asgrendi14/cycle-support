@@ -1225,7 +1225,7 @@ function supportCard(now, info) {
   var t = items[tipIdx];
   var anim = tipAnim; tipAnim = '';
   var dots = items.map(function (_, k) { return '<i' + (k === tipIdx ? ' class="on"' : '') + '></i>'; }).join('');
-  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('How to be there for ' + partnerName() + ' today') + '</div></div>' +
+  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('Ways to be there for ' + partnerName()) + '</div></div>' +
     '</div>' +
     '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(/[.!?]$/.test(t[0]) ? t[0] : t[0] + '.') + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
     '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div>' +
