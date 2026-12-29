@@ -576,6 +576,10 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .reframe .rfi+.rfi{margin-top:6px}
 .datecard .more{text-wrap:pretty}
 
+/* Make her day: match Support her text size and width */
+.datecard .headline,.datecard .more{padding-right:22px}
+.datecard .more{font-size:16px;line-height:1.45;margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -1192,14 +1196,15 @@ function supportCard(now, info) {
       '<p style="margin-top:14px"><button class="link" data-act="goto-setup" type="button">Enter it now</button></p></section>';
   }
   var items = PHASES[info.phase].support;
-  if (tipPhase !== info.phase) { tipPhase = info.phase; tipIdx = 0; }
+  var tipKey = info.phase + ':' + info.day;
+  if (tipPhase !== tipKey) { tipPhase = tipKey; tipIdx = Math.max(0, info.day - phaseFirstDay(info)); }
   tipIdx = ((tipIdx % items.length) + items.length) % items.length;
   var t = items[tipIdx];
   var anim = tipAnim; tipAnim = '';
   var dots = items.map(function (_, k) { return '<i' + (k === tipIdx ? ' class="on"' : '') + '></i>'; }).join('');
   return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('How to be there for ' + partnerName()) + '</div></div>' +
     '</div>' +
-    '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(t[0]) + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
+    '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(/[.!?]$/.test(t[0]) ? t[0] : t[0] + '.') + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
     '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div>' +
     '<button type="button" class="tipnext" data-tip="1" aria-label="Next tip"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></button></section>';
 }
