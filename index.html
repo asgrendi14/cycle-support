@@ -601,6 +601,12 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .support-card:not(.datecard) .tipdots i{display:block;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}
 .support-card:not(.datecard) .tipdots i.on{width:7px;background:currentColor;opacity:1}
 
+/* Support her: next arrow, top right (same spot as the Make her day circle) */
+.support-card:not(.datecard){position:relative}
+.support-card:not(.datecard) .tipnext{position:absolute;top:20px;right:18px;left:auto;bottom:auto;transform:none;width:32px;height:32px;border-radius:50%;border:2px solid rgba(15,26,46,.7);box-sizing:border-box;display:grid;place-items:center;padding:0;background:transparent;color:var(--navy);opacity:1}
+.support-card:not(.datecard) .tipnext::after{content:"";position:absolute;inset:-10px}
+.support-card:not(.datecard) .tipnext svg{width:7px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
 </style>
 </head>
 <body>
@@ -1228,7 +1234,7 @@ function supportCard(now, info) {
   return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('Ways to be there for ' + partnerName()) + '</div></div>' +
     '</div>' +
     '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(/[.!?]$/.test(t[0]) ? t[0] : t[0] + '.') + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
-    '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div>' +
+    '<button type="button" class="tipnext" data-tip="1" aria-label="Next tip"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></button>' +
     '</section>';
 }
 
@@ -1762,7 +1768,7 @@ document.addEventListener('submit', function (e) {
 /* swipe the Support her card */
 var swX = 0, swY = 0, swOn = false;
 document.addEventListener('touchstart', function (e) {
-  var c = e.target.closest && e.target.closest('.support-card:not(.datecard)');
+  var c = null;
   if (!c || e.touches.length !== 1) { swOn = false; return; }
   swOn = true; swX = e.touches[0].clientX; swY = e.touches[0].clientY;
 }, { passive: true });
