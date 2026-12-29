@@ -1243,7 +1243,7 @@ function dateCard(info) {
   var d = PHASES[info.phase].date;
   if (!d) return '';
   var dk = keyOf(info.start) + ':' + info.phase, done = !!(S.done && S.done[dk]);
-  return '<section class="support-card datecard' + (done ? ' isdone' : '') + '"><div class="shead"><div><div class="stitle"><i class="dot"></i>' + (done ? 'You made her day' : 'Make her day') + '</div><div class="ssub">' + (done ? 'Awesome job, man!' : esc('Because ' + (herName() ? herName() : 'your partner') + ' deserves it')) + '</div></div></div>' +
+  return '<section class="support-card datecard' + (done ? ' isdone' : '') + '"><div class="shead"><div><div class="stitle"><i class="dot"></i>' + (done ? 'You made her day' : 'Make her day') + '</div><div class="ssub">' + (done ? 'She\u2019s lucky to have you.' : esc('Because ' + (herName() ? herName() : 'your partner') + ' deserves it')) + '</div></div></div>' +
     '<div class="headline">' + esc(d[0]) + '</div><p class="more">' + esc(d[1]) + '</p>' +
     '<button type="button" class="dtick' + (done ? ' on' : '') + '" data-act="date-done" data-dk="' + dk + '" aria-pressed="' + done + '" aria-label="' + (done ? 'Done. Tap to undo' : 'Mark as done') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 4.5"/></svg></button>' + '</section>';
 }
