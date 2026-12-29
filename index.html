@@ -580,6 +580,11 @@ input:focus{border-color:var(--peri);outline:none;box-shadow:0 0 0 3px rgba(169,
 .datecard .headline,.datecard .more{padding-right:22px}
 .datecard .more{font-size:16px;line-height:1.45;margin-top:12px}
 
+/* one tip per day: no arrow, so full width like Make her day */
+.support-card .tipbody{padding-right:0}
+.datecard .headline,.datecard .more{padding-right:0}
+.support-card:not(.datecard){touch-action:auto}
+
 </style>
 </head>
 <body>
@@ -1202,11 +1207,10 @@ function supportCard(now, info) {
   var t = items[tipIdx];
   var anim = tipAnim; tipAnim = '';
   var dots = items.map(function (_, k) { return '<i' + (k === tipIdx ? ' class="on"' : '') + '></i>'; }).join('');
-  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('How to be there for ' + partnerName()) + '</div></div>' +
+  return '<section class="support-card"><div class="shead"><div><div class="stitle"><i class="dot"></i>Support her</div><div class="ssub">' + esc('How to be there for ' + partnerName() + ' today') + '</div></div>' +
     '</div>' +
     '<div class="tipbody' + (anim ? ' slide-' + anim : '') + '"><div class="headline">' + esc(/[.!?]$/.test(t[0]) ? t[0] : t[0] + '.') + '</div><p class="more">' + esc(t[1]) + '</p></div>' +
-    '<div class="tipdots" role="img" aria-label="Tip ' + (tipIdx + 1) + ' of ' + items.length + '">' + dots + '</div>' +
-    '<button type="button" class="tipnext" data-tip="1" aria-label="Next tip"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></button></section>';
+    '</section>';
 }
 
 function dateCard(info) {
@@ -1731,7 +1735,7 @@ document.addEventListener('submit', function (e) {
 /* swipe the Support her card */
 var swX = 0, swY = 0, swOn = false;
 document.addEventListener('touchstart', function (e) {
-  var c = e.target.closest && e.target.closest('.support-card:not(.datecard):not(.empty)');
+  var c = e.target.closest && null;
   if (!c || e.touches.length !== 1) { swOn = false; return; }
   swOn = true; swX = e.touches[0].clientX; swY = e.touches[0].clientY;
 }, { passive: true });
